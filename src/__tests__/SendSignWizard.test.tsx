@@ -157,6 +157,26 @@ describe("合同发起签署向导", () => {
     });
   });
 
+  describe("第 2 步只读签署顺序流程图", () => {
+    it("renders the fixed order as two read-only nodes without editable controls", async () => {
+      const user = userEvent.setup();
+      await goToSignerStep(user);
+      const order = screen.getByTestId("signing-order");
+      const nodes = Array.from(order.querySelectorAll(".flow-node .flow-name")).map((node) =>
+        node.textContent?.trim(),
+      );
+      expect(nodes).toEqual(["签约企业签署人", "运营方（会所负责人）"]);
+      const tags = Array.from(order.querySelectorAll(".flow-tag")).map((tag) => tag.textContent?.trim());
+      expect(tags).toEqual(["先签", "后签"]);
+      expect(order.querySelector("ol")?.getAttribute("aria-label")).toBe("先签约企业后运营方");
+      expect(order).toHaveTextContent("固定顺序，不可调整");
+      expect(within(order).queryAllByRole("button")).toHaveLength(0);
+      expect(
+        order.querySelectorAll("button, input, select, textarea, [draggable='true'], [contenteditable='true']"),
+      ).toHaveLength(0);
+    });
+  });
+
   describe("签署人与发送", () => {
     it("prefills the signer from the lead contact and validates the phone number", async () => {
       const user = userEvent.setup();

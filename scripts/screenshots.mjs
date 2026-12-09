@@ -132,9 +132,29 @@ async function main() {
     // ---------- 第 2 步 ----------
     await page.locator('[data-testid="next-button"]').click();
     await page.getByRole("heading", { name: "签署方", exact: true }).waitFor();
-    const signerOrder = await page.locator('[data-testid="signing-order"]').innerText();
+    const orderInfo = await page.locator('[data-testid="signing-order"]').evaluate((element) => {
+      const nodes = Array.from(element.querySelectorAll(".flow-node .flow-name")).map((node) =>
+        (node.textContent ?? "").trim(),
+      );
+      const tags = Array.from(element.querySelectorAll(".flow-tag")).map((tag) => (tag.textContent ?? "").trim());
+      const editable = element.querySelectorAll(
+        "button, input, select, textarea, [draggable='true'], [contenteditable='true']",
+      ).length;
+      return { nodes, tags, editable };
+    });
     await page.screenshot({ path: path.join(EVIDENCE, "step2.png"), fullPage: true });
-    record("补充", "签署顺序只读流程图", "签约企业先签、运营方后签", signerOrder.replace(/\s+/g, " ").trim().slice(0, 40), "evidence/step2.png");
+    record(
+      "AC-S2",
+      "签署顺序只读流程图节点",
+      "2 个节点，依次为签约企业签署人、运营方（会所负责人）",
+      `${orderInfo.nodes.join(" → ")}（${orderInfo.nodes.length} 个节点）`,
+      "evidence/step2.png",
+    );
+    record("AC-S2", "流程图内可编辑控件数量", "0", String(orderInfo.editable), "evidence/step2.png");
+    record("AC-S2", "流程图节点标签", "先签、后签", orderInfo.tags.join(" → "), "evidence/step2.png");
+    if (orderInfo.nodes.length !== 2 || orderInfo.editable !== 0) {
+      throw new Error("签署顺序流程图不是预期的只读两节点结构");
+    }
 
     // ---------- 第 3 步 ----------
     await page.locator('[data-testid="next-button"]').click();

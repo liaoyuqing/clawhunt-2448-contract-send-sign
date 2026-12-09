@@ -17,14 +17,14 @@ Node.js 18 及以上，npm 9 及以上。
 npm install
 ```
 
-依赖清单见 `package.json`，主要版本：react 18.3.1、react-router-dom 6.28.1、tdesign-react 1.19.0、pdfjs-dist 4.10.38、vite 6.3.5、vitest 3.2.4、playwright 1.49.1。
+依赖清单见 `package.json`，主要版本：react 18.3.1、react-router-dom 6.28.1、tdesign-react 1.19.0、pdfjs-dist 4.10.38、vite 6.3.5、vitest 3.2.4、playwright 1.49.1。仓库同时包含 npm 锁文件 `package-lock.json`，`npm ci` 按它可复现安装（干净 checkout 无 node_modules 时实测 226 个包、退出码 0）。
 
 ## 命令
 
 ```bash
 npm run dev          # 本地开发服务器，终端会打印访问地址
 npm run typecheck    # tsc --noEmit，退出码 0 表示类型通过
-npm run test         # vitest run，22 个用例
+npm run test         # vitest run，23 个用例
 npm run build        # vite build，产物在 dist/
 npm run screenshots  # 先构建，再用 Playwright 起预览服务并生成 evidence/
 npm run make:pdf     # 重新生成虚构合同样例 PDF（public/contracts/contract-sample.pdf）
@@ -57,6 +57,8 @@ npm run verify:pdf   # 用 pdfjs-dist 读取样例 PDF 页数，写入 docs/chec
 ## PDF 预览实现说明
 
 `src/components/contract/PdfPreview.tsx` 使用 pdfjs-dist 的 `getDocument` 渲染到 canvas，按容器宽度计算适配缩放，并支持翻页、跳页与 0.5–2 倍缩放。worker 通过 Vite 的 `?url` 导入 `pdfjs-dist/build/pdf.worker.min.mjs` 并设置 `GlobalWorkerOptions.workerSrc`，无需把 worker 复制到 public 目录，也不会在构建时丢失。组件接受可选的 `loadDocument` 注入，测试中用它替换真实网络请求。
+
+样例合同 PDF 位于 `public/contracts/contract-sample.pdf`，是 3 页虚构合同，作为离线确定性 PDF 预览测试的固定夹具：AC4 的翻页、末页/首页按钮禁用、跳页钳制与加载失败重试都基于它。`npm run verify:pdf` 会用 pdfjs-dist 读取页数并写入 `docs/checks/pdf-pages.log`（实测 3 页）；`npm run make:pdf` 可重新生成该文件。
 
 ## 测试与证据
 

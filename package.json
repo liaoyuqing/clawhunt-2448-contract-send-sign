@@ -1,0 +1,39 @@
+{
+  "name": "clawhunt-2448-contract-send-sign",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "会员空间平台 · 合同发起签署三步向导（React + TypeScript + TDesign + pdf.js）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "make:pdf": "node scripts/make-sample-pdf.mjs",
+    "verify:pdf": "node scripts/verify-pdf.mjs",
+    "screenshots": "vite build && node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "4.10.38",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.28.1",
+    "tdesign-react": "1.19.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.1.0",
+    "@testing-library/user-event": "14.5.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "jsdom": "25.0.1",
+    "playwright": "1.49.1",
+    "typescript": "5.7.3",
+    "vite": "6.3.5",
+    "vitest": "3.2.4"
+  }
+}

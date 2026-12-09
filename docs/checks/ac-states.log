@@ -1,0 +1,19 @@
+AC | 状态项 | 期望值 | 实测值 | 证据文件
+AC1 | 报价过期时阻断提示 | 展示并指明关联报价已过期 | 阻断 合同核对未通过，暂不能发起签署 关联报价已过期，请重新报价后再发起签署 请先在报价与空间单元模块处理上述问题，返回 | evidence/ac1.png
+AC1 | 报价过期时下一步按钮 | aria-disabled=true | aria-disabled=true | evidence/ac1.png
+AC1 | 单元租约冲突时阻断提示 | 展示并指明冲突单元 | 阻断 合同核对未通过，暂不能发起签署 空间单元 B 座 12 层 1203 室 存在租约冲突，请先解除占用后再发起签署  | evidence/ac1-conflict.png
+AC1 | 单元租约冲突时下一步按钮 | aria-disabled=true | aria-disabled=true | evidence/ac1-conflict.png
+AC4 | 首屏 PDF 页码 | 第 1 / 3 页 | 第 1 / 3 页 | evidence/step1.png
+AC4 | 首屏 canvas 渲染完成 | data-rendered=true | data-rendered=true | evidence/step1.png
+AC4 | 点击下一页后的页码 | 第 2 / 3 页 | 第 2 / 3 页 | evidence/ac4.png
+AC4 | 翻页后 canvas 重绘 | 像素签名与第 1 页不同 | 第1页 748x1057:ink=2182:hash=3609736679 → 第2页 748x1057:ink=2237:hash=2527331232 | evidence/ac4.png
+补充 | 签署顺序只读流程图 | 签约企业先签、运营方后签 | 签署顺序 固定顺序，不可调整 1 签约企业签署人 个人签名 + 企业印章，由企业 | evidence/step2.png
+AC3 | 截止天数默认值 | 7 | 7 | evidence/step3.png
+AC2 | 未勾选确认项时发送按钮 | aria-disabled=true | aria-disabled=true | evidence/ac2.png
+AC3 | 输入 2 天时的校验文案 | 3 到 15 天之间 | 签署截止天数需在 3 到 15 天之间 | evidence/ac3.png
+AC3 | 输入 16 天时的校验文案 | 3 到 15 天之间 | 签署截止天数需在 3 到 15 天之间 | evidence/ac3-16.png
+发送 | 勾选确认项 | checked=true | checked=true | evidence/ac5-sent.png
+发送 | 勾选确认项后发送按钮 | aria-disabled=false | aria-disabled=false | evidence/ac5-sent.png
+发送 | 成功后 Toast 文案 | 已发起签署，签署链接将由电子签平台短信发送 | 已发起签署，签署链接将由电子签平台短信发送 | evidence/ac5-sent.png
+发送 | 跳转合同详情页 | 路径以 /sales/contracts/ 结尾并带 signed=1 | /sales/contracts/HT-2026-0088?signed=1 | evidence/ac5-sent.png
+错误处理 | 电子签平台不可用错误码 | 中文提示并带追踪号 | 电子签平台暂不可用，请稍后重试（追踪号 TRC-2026-1209-0042） | evidence/send-error.png

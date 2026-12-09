@@ -8,6 +8,7 @@ import ClauseSummary from "../../../components/contract/ClauseSummary";
 import PdfPreview from "../../../components/contract/PdfPreview";
 import SigningOrderFlow from "../../../components/contract/SigningOrderFlow";
 import type { ContractReview, ContractsApi, SignerInfo } from "../../../types";
+import { maskPhone } from "../../../lib/format";
 
 export interface SendSignWizardProps {
   /** 测试注入；默认走适配层（mock 或真实 HTTP） */
@@ -360,7 +361,7 @@ export default function SendSignWizard({ api, contractId }: SendSignWizardProps)
               <dl className="summary-list">
                 <div><dt>签约企业</dt><dd>{review.clause.companyName}</dd></div>
                 <div><dt>签署人</dt><dd>{signer.name} · {signer.title}</dd></div>
-                <div><dt>手机号</dt><dd>{signer.phone}</dd></div>
+                <div><dt>手机号</dt><dd data-testid="summary-phone">{maskPhone(signer.phone)}</dd></div>
                 <div><dt>签署顺序</dt><dd>签约企业先签 → 运营方后签</dd></div>
               </dl>
             </aside>

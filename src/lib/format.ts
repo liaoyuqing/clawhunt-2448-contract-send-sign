@@ -11,3 +11,13 @@ export function formatFen(fen: number): string {
 export function formatYuan(fen: number): string {
   return `${formatFen(fen)} 元`;
 }
+
+/** 手机号展示脱敏：13800000001 -> 138****0001，避免在只读摘要里暴露完整号码。 */
+export function maskPhone(phone: string): string {
+  const trimmed = phone.trim();
+  if (trimmed.length <= 3) return trimmed;
+  if (trimmed.length <= 7) {
+    return `${trimmed.slice(0, 1)}****${trimmed.slice(-2)}`;
+  }
+  return `${trimmed.slice(0, 3)}****${trimmed.slice(-4)}`;
+}

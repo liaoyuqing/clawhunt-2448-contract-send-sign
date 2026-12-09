@@ -162,6 +162,8 @@ async function main() {
     const deadlineDefault = await page.locator(".deadline-days input").inputValue();
     await page.screenshot({ path: path.join(EVIDENCE, "step3.png"), fullPage: true });
     record("AC3", "截止天数默认值", "7", deadlineDefault, "evidence/step3.png");
+    const summaryPhone = (await page.locator('[data-testid="summary-phone"]').innerText()).trim();
+    record("AC-S3", "只读摘要手机号脱敏", "138****0001", summaryPhone, "evidence/step3.png");
 
     // ---------- AC2 未勾选确认项 ----------
     const sendBefore = await page.locator('[data-testid="send-button"]').getAttribute("aria-disabled");
@@ -208,6 +210,29 @@ async function main() {
     const sendError = (await page.locator('[data-testid="send-error"]').innerText()).replace(/\s+/g, " ").trim();
     await page.screenshot({ path: path.join(EVIDENCE, "send-error.png"), fullPage: true });
     record("错误处理", "电子签平台不可用错误码", "中文提示并带追踪号", sendError, "evidence/send-error.png");
+
+    // ---------- AC-S3 PDF 来源白名单（补充证据） ----------
+    await page.goto(`${BASE}/sales/contracts/${CONTRACT_ID}/send-sign?mock=pdf-origin`, { waitUntil: "networkidle" });
+    const pdfOriginError = (await page.locator('[data-testid="pdf-error"]').innerText()).replace(/\s+/g, " ").trim();
+    const canvasCount = await page.locator('[data-testid="pdf-canvas"]').count();
+    await page.screenshot({ path: path.join(EVIDENCE, "ac-s3-pdf-origin.png"), fullPage: true });
+    record(
+      "AC-S3",
+      "白名单外 PDF 地址",
+      "拒绝加载并提示来源不在允许范围",
+      pdfOriginError,
+      "evidence/ac-s3-pdf-origin.png",
+    );
+    record(
+      "AC-S3",
+      "拒绝后 pdf.js 渲染元素",
+      "canvas 数量 0（未把地址交给 getDocument）",
+      String(canvasCount),
+      "evidence/ac-s3-pdf-origin.png",
+    );
+    if (canvasCount !== 0) {
+      throw new Error("白名单外地址仍然渲染出了 PDF canvas");
+    }
 
     const logLines = ["AC | 状态项 | 期望值 | 实测值 | 证据文件", ...rows].join("\n") + "\n";
     await writeFile(path.join(ROOT, "docs", "checks", "ac-states.log"), logLines, "utf8");

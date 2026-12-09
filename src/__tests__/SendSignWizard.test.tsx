@@ -234,5 +234,27 @@ describe("合同发起签署向导", () => {
       expect(screen.getByRole("heading", { name: "确认发送" })).toBeInTheDocument();
       expect(screen.getByTestId("send-button")).toHaveAttribute("aria-disabled", "false");
     });
+
+    it("masks the phone in the summary and keeps it out of errors and console output", async () => {
+      const user = userEvent.setup();
+      const consoleSpies = [
+        vi.spyOn(console, "log").mockImplementation(() => {}),
+        vi.spyOn(console, "warn").mockImplementation(() => {}),
+        vi.spyOn(console, "error").mockImplementation(() => {}),
+      ];
+      try {
+        await goToConfirmStep(user, "send-error");
+        expect(screen.getByTestId("summary-phone")).toHaveTextContent("138****0001");
+        await user.click(screen.getByRole("checkbox", { name: "已与签约企业确认合同内容" }));
+        await user.click(screen.getByTestId("send-button"));
+        const error = await screen.findByTestId("send-error");
+        expect(error).toHaveTextContent("电子签平台暂不可用");
+        expect(error.textContent ?? "").not.toContain("13800000001");
+        const logged = consoleSpies.map((spy) => spy.mock.calls.flat().join(" ")).join(" ");
+        expect(logged).not.toContain("13800000001");
+      } finally {
+        consoleSpies.forEach((spy) => spy.mockRestore());
+      }
+    });
   });
 });

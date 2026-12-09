@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Input } from "tdesign-react";
+import { isAllowedPdfUrl, parseAllowedOrigins, PDF_ORIGIN_REJECT_MESSAGE } from "../../lib/pdfSource";
 import type { PdfDocumentLike } from "./pdfTypes";
 
 export interface PdfPreviewProps {
@@ -7,6 +8,8 @@ export interface PdfPreviewProps {
   title?: string;
   /** 测试或自定义数据源可注入；默认走 pdf.js */
   loadDocument?: (src: string) => Promise<PdfDocumentLike>;
+  /** 额外的 PDF 来源白名单；不传时读取 VITE_ALLOWED_PDF_ORIGINS */
+  allowedOrigins?: string[];
 }
 
 type LoadStatus = "loading" | "ready" | "error";
@@ -20,7 +23,7 @@ async function defaultLoadDocument(src: string): Promise<PdfDocumentLike> {
   return loadPdfDocument(src);
 }
 
-export default function PdfPreview({ src, title = "合同正文", loadDocument }: PdfPreviewProps) {
+export default function PdfPreview({ src, title = "合同正文", loadDocument, allowedOrigins }: PdfPreviewProps) {
   const [pdfDocument, setPdfDocument] = useState<PdfDocumentLike | null>(null);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [page, setPage] = useState(1);
@@ -34,6 +37,10 @@ export default function PdfPreview({ src, title = "合同正文", loadDocument }
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<{ cancel?: () => void } | null>(null);
+  const configuredOrigins = useMemo(
+    () => allowedOrigins ?? parseAllowedOrigins(import.meta.env.VITE_ALLOWED_PDF_ORIGINS),
+    [allowedOrigins],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -45,6 +52,16 @@ export default function PdfPreview({ src, title = "合同正文", loadDocument }
     setZoom(1);
     setRenderedPage(0);
     setErrorMessage("");
+
+    // 先做来源校验，未通过白名单的地址不会交给 pdf.js
+    const appOrigin = typeof window !== "undefined" && window.location ? window.location.origin : "";
+    if (!isAllowedPdfUrl(src, appOrigin, configuredOrigins)) {
+      setStatus("error");
+      setErrorMessage(PDF_ORIGIN_REJECT_MESSAGE);
+      return () => {
+        cancelled = true;
+      };
+    }
 
     const loader = loadDocument ?? defaultLoadDocument;
     loader(src)
@@ -76,7 +93,7 @@ export default function PdfPreview({ src, title = "合同正文", loadDocument }
     return () => {
       cancelled = true;
     };
-  }, [src, loadDocument, reloadKey]);
+  }, [src, loadDocument, reloadKey, configuredOrigins]);
 
   const scale = fitScale * zoom;
 

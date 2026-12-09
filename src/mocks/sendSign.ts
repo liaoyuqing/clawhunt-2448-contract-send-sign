@@ -1,9 +1,9 @@
 import { ApiError } from "../api/errors";
 import type { ContractReview, ContractsApi, SendSignPayload, SendSignResult } from "../types";
 
-export type MockScenario = "normal" | "expired" | "conflict" | "both" | "send-error";
+export type MockScenario = "normal" | "expired" | "conflict" | "both" | "send-error" | "pdf-origin";
 
-const SCENARIOS: MockScenario[] = ["normal", "expired", "conflict", "both", "send-error"];
+const SCENARIOS: MockScenario[] = ["normal", "expired", "conflict", "both", "send-error", "pdf-origin"];
 
 /**
  * 演示用场景开关：地址栏 ?mock=expired 等。仅 mock 数据源生效，真实接口不受影响。
@@ -35,7 +35,11 @@ export function buildMockReview(scenario: MockScenario): ContractReview {
     quoteStatus: expired ? "expired" : "valid",
     unitConflict: conflict,
     conflictUnit: conflict ? CLAUSE.spaceUnit : undefined,
-    pdfUrl: "/contracts/contract-sample.pdf",
+    // pdf-origin 场景故意返回白名单外地址，用于演示来源校验会拒绝加载
+    pdfUrl:
+      scenario === "pdf-origin"
+        ? "https://files.untrusted.example.com/contracts/contract-sample.pdf"
+        : "/contracts/contract-sample.pdf",
     clause: { ...CLAUSE },
     leadContact: {
       name: "林知远",

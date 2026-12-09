@@ -120,4 +120,29 @@ describe("PdfPreview 翻页与缩放（AC4）", () => {
     await user.click(screen.getByRole("button", { name: "重试" }));
     await screen.findByText("第 1 / 2 页");
   });
+
+  it("rejects a pdf url outside the allowlist before calling the loader", async () => {
+    let called = false;
+    const { document } = makeFakeDocument(1);
+    const loadDocument = async () => {
+      called = true;
+      return document;
+    };
+    render(<PdfPreview src="https://evil.example.com/contract.pdf" loadDocument={loadDocument} />);
+    const errorBox = await screen.findByTestId("pdf-error");
+    expect(errorBox).toHaveTextContent("合同文件地址不在允许的来源范围内，请联系管理员");
+    expect(called).toBe(false);
+  });
+
+  it("allows an explicitly whitelisted external pdf url", async () => {
+    const { document } = makeFakeDocument(1);
+    render(
+      <PdfPreview
+        src="https://files.partner.example.com/contract.pdf"
+        allowedOrigins={["https://files.partner.example.com"]}
+        loadDocument={async () => document}
+      />,
+    );
+    await screen.findByText("第 1 / 1 页");
+  });
 });
